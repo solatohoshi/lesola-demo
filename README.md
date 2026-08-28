@@ -4,7 +4,7 @@
 
 LESOLA is a full-stack sapphic media discovery and community application. It brings books, manga, manhwa, anime, games, music, movies, and television into one catalog with reviews, progress tracking, lists, editorial content, and interest-based discussion.
 
-This repository is a clean portfolio snapshot of the application. It is intentionally separate from operational history and production data, but the included frontend, API, database schema, migrations, tests, and synthetic seed form a runnable representative system.
+Website address: https://sapphiclist.com/ 
 
 ## What it demonstrates
 
