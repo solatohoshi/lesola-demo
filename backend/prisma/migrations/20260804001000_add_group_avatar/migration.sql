@@ -1,0 +1,1 @@
+ALTER TABLE "ForumCategory" ADD COLUMN IF NOT EXISTS "avatarUrl" TEXT;

@@ -1,0 +1,223 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/groups/threads/:id",
+      "destination": "/posts/:id",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/index.html",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/admin/:path*",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/settings/:path*",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/me/:path*",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/notifications/:path*",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/group/following",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/groups",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/groups/:path*",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/group/:path*",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/posts/:path*",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/users/:path*",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/terms",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/privacy",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/login",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/register",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/reset-password",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/verify-email",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/robots.txt",
+      "destination": "/api/robots"
+    },
+    {
+      "source": "/",
+      "destination": "/api/render?route=home"
+    },
+    {
+      "source": "/books",
+      "destination": "/api/render?route=books"
+    },
+    {
+      "source": "/acg",
+      "destination": "/api/render?route=acg"
+    },
+    {
+      "source": "/manga",
+      "destination": "/api/render?route=manga"
+    },
+    {
+      "source": "/manhwa",
+      "destination": "/api/render?route=manhwa"
+    },
+    {
+      "source": "/anime",
+      "destination": "/api/render?route=anime"
+    },
+    {
+      "source": "/games",
+      "destination": "/api/render?route=games"
+    },
+    {
+      "source": "/music",
+      "destination": "/api/render?route=music"
+    },
+    {
+      "source": "/movies",
+      "destination": "/api/render?route=movies"
+    },
+    {
+      "source": "/tv",
+      "destination": "/api/render?route=tv"
+    },
+    {
+      "source": "/discover",
+      "destination": "/api/render?route=discover"
+    },
+    {
+      "source": "/collections",
+      "destination": "/api/render?route=collections"
+    },
+    {
+      "source": "/groups",
+      "destination": "/api/render?route=groups"
+    },
+    {
+      "source": "/group/allgroups",
+      "destination": "/api/render?route=allGroups"
+    },
+    {
+      "source": "/terms",
+      "destination": "/api/render?route=terms"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/api/render?route=privacy"
+    },
+    {
+      "source": "/media/:id",
+      "destination": "/api/render?route=media&id=:id"
+    },
+    {
+      "source": "/articles/:id",
+      "destination": "/api/render?route=article&id=:id"
+    },
+    {
+      "source": "/collections/:id",
+      "destination": "/api/render?route=collection&id=:id"
+    },
+    {
+      "source": "/groups/:id",
+      "destination": "/api/render?route=group&id=:id"
+    },
+    {
+      "source": "/posts/:id",
+      "destination": "/api/render?route=post&id=:id"
+    },
+    {
+      "source": "/users/:id",
+      "destination": "/api/render?route=profile&id=:id"
+    },
+    {
+      "source": "/lists/:id",
+      "destination": "/api/render?route=list&id=:id"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/settings/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/me/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/notifications/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/group/following",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/login",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/register",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/reset-password",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/verify-email",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/:path*",
+      "destination": "/api/render?route=not-found&path=:path*"
+    }
+  ]
+}

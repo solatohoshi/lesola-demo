@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" role="img" aria-labelledby="title description">
+  <title id="title">The Glass Orchard demo cover</title>
+  <desc id="description">A fictional green film poster with a geometric greenhouse and flowering branches.</desc>
+  <defs>
+    <linearGradient id="field" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#d6e1c4"/>
+      <stop offset="1" stop-color="#496555"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#field)"/>
+  <g fill="none" stroke="#f9f1dc" stroke-width="8">
+    <path d="M90 650V335l210-150 210 150v315z"/>
+    <path d="M300 185v465M90 335h420M195 260v390M405 260v390"/>
+  </g>
+  <g fill="#f0a6a6">
+    <circle cx="150" cy="430" r="20"/><circle cx="205" cy="520" r="16"/><circle cx="445" cy="450" r="21"/>
+    <circle cx="380" cy="555" r="14"/><circle cx="270" cy="390" r="13"/>
+  </g>
+  <text x="300" y="100" fill="#233b33" font-family="Georgia, serif" font-size="61" text-anchor="middle">THE GLASS</text>
+  <text x="300" y="164" fill="#233b33" font-family="Georgia, serif" font-size="61" text-anchor="middle">ORCHARD</text>
+  <text x="300" y="785" fill="#fff8eb" font-family="Arial, sans-serif" font-size="25" letter-spacing="7" text-anchor="middle">MINA VALE</text>
+  <text x="300" y="835" fill="#fff8eb" font-family="Arial, sans-serif" font-size="17" letter-spacing="4" text-anchor="middle">SYNTHETIC DEMO</text>
+</svg>

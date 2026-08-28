@@ -1,0 +1,25 @@
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Dependencies and generated output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+playwright-report/
+test-results/
+
+# Runtime data
+uploads/
+backups/
+*.dump
+*.sql.gz
+
+# Local tools and editors
+.DS_Store
+.idea/
+.vscode/
+*.log
+

@@ -1,0 +1,2 @@
+ALTER TABLE "MediaItem"
+ADD COLUMN "whereToWatch" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[];

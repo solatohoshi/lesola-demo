@@ -1,0 +1,2 @@
+ALTER TABLE "List"
+ALTER COLUMN "isPublic" SET DEFAULT true;

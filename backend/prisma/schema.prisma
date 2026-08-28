@@ -1,0 +1,591 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  MODERATOR
+  ADMIN
+}
+
+enum EmailVerificationPurpose {
+  REGISTRATION
+  PASSWORD_CHANGE
+}
+
+enum MediaType {
+  BOOK
+  MANGA
+  MANHWA
+  ANIME
+  GAME
+  MUSIC
+  MOVIE
+  TV
+}
+
+enum ProgressStatus {
+  WANT_TO_START
+  IN_PROGRESS
+  COMPLETED
+  DROPPED
+}
+
+model User {
+  id                      String                   @id @default(cuid())
+  email                   String                   @unique
+  passwordHash            String
+  emailVerifiedAt         DateTime?
+  displayName             String
+  bio                     String?
+  avatarUrl               String?
+  profileBackgroundUrl    String?
+  interests               String[]                 @default([])
+  isProfilePrivate        Boolean                  @default(false)
+  showActivity            Boolean                  @default(true)
+  termsAcceptedAt         DateTime?
+  termsVersion            String?
+  privacyVersion          String?
+  notifyReviewLikes       Boolean                  @default(true)
+  notifyThreadReplies     Boolean                  @default(true)
+  notifyNewArticles       Boolean                  @default(true)
+  role                    Role                     @default(USER)
+  authVersion             Int                      @default(0)
+  createdAt               DateTime                 @default(now())
+  updatedAt               DateTime                 @updatedAt
+  ratings                 Rating[]
+  reviews                 Review[]
+  reviewLikes             ReviewLike[]
+  bookmarks               Bookmark[]
+  forumPosts              ForumPost[]
+  forumReplies            ForumReply[]
+  groupFollows            GroupFollow[]
+  suggestedGroups         ForumCategory[]          @relation("GroupSuggestions")
+  reports                 Report[]
+  lists                   List[]
+  notifications           Notification[]
+  submittedMedia          MediaItem[]
+  mediaEditProposals      MediaEditProposal[]      @relation("MediaEditSubmitter")
+  reviewedMediaEdits      MediaEditProposal[]      @relation("MediaEditReviewer")
+  passwordResetTokens     PasswordResetToken[]
+  emailVerificationTokens EmailVerificationToken[]
+  auditLogs               AuditLog[]
+  uploadAssets            UploadAsset[]
+}
+
+model DailyVisitor {
+  id          String   @id @default(cuid())
+  visitedOn   DateTime @db.Date
+  visitorHash String
+  createdAt   DateTime @default(now())
+
+  @@unique([visitedOn, visitorHash])
+  @@index([visitedOn])
+}
+
+model UploadAsset {
+  id          String   @id @default(cuid())
+  ownerId     String?
+  folder      String
+  fileName    String
+  contentType String
+  byteSize    Int
+  width       Int
+  height      Int
+  frameCount  Int      @default(1)
+  createdAt   DateTime @default(now())
+  owner       User?    @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+
+  @@unique([folder, fileName])
+  @@index([ownerId, createdAt])
+}
+
+model EmailVerificationToken {
+  id                  String                   @id @default(cuid())
+  tokenHash           String                   @unique
+  userId              String
+  user                User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose             EmailVerificationPurpose
+  pendingPasswordHash String?
+  expiresAt           DateTime
+  usedAt              DateTime?
+  createdAt           DateTime                 @default(now())
+
+  @@index([userId, purpose])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model MediaItem {
+  id                 String           @id @default(cuid())
+  slug               String           @unique @default("")
+  type               MediaType
+  title              String
+  originalTitle      String?
+  creator            String?
+  description        String?
+  coverImageUrl      String?
+  externalUrl        String?
+  releaseYear        Int?
+  runtimeMinutes     Int?
+  completedSeasons   Int?
+  prominence         String?
+  tags               String[]
+  representationTags String[]         @default([])
+  toneTags           String[]         @default([])
+  whereToWatch       String[]         @default([])
+  country            String?
+  sourceProvider     String?
+  sourceId           String?
+  ratingAverage      Float            @default(0)
+  ratingCount        Int              @default(0)
+  lastMarkedAt       DateTime?
+  pending            Boolean          @default(false)
+  submittedBy        String?
+  submittedById      String?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  ratings            Rating[]
+  reviews            Review[]
+  bookmarks          Bookmark[]
+  collectionItems    CollectionItem[]
+  credits            MediaCredit[]
+  tracks             MusicTrack[]
+  chapters           BookChapter[]
+  seasons            TvSeason[]
+  mediaPhotos        MediaPhoto[]
+  listItems          ListItem[]
+  submitter          User?            @relation(fields: [submittedById], references: [id], onDelete: SetNull)
+  editProposals      MediaEditProposal[]
+
+  @@index([pending, createdAt])
+  @@index([type, pending, createdAt])
+  @@index([submittedById, pending, createdAt])
+  @@unique([sourceProvider, sourceId])
+  @@index([pending, ratingAverage(sort: Desc), ratingCount(sort: Desc), createdAt(sort: Desc)])
+  @@index([pending, lastMarkedAt(sort: Desc), createdAt(sort: Desc)])
+  @@index([tags], type: Gin, map: "MediaItem_tags_gin_idx")
+  @@index([toneTags], type: Gin, map: "MediaItem_toneTags_gin_idx")
+  @@index([representationTags], type: Gin, map: "MediaItem_representationTags_gin_idx")
+}
+
+model MediaEditProposal {
+  id           String    @id @default(cuid())
+  mediaItemId  String
+  submitterId  String
+  proposedData Json
+  status       String    @default("PENDING")
+  reviewedById String?
+  reviewedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  mediaItem    MediaItem @relation(fields: [mediaItemId], references: [id], onDelete: Cascade)
+  submitter    User      @relation("MediaEditSubmitter", fields: [submitterId], references: [id], onDelete: Cascade)
+  reviewedBy   User?     @relation("MediaEditReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([mediaItemId, status])
+  @@index([submitterId, status])
+}
+
+model Rating {
+  id          String    @id @default(cuid())
+  score       Int
+  userId      String
+  mediaItemId String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mediaItem   MediaItem @relation(fields: [mediaItemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, mediaItemId])
+}
+
+model Review {
+  id          String       @id @default(cuid())
+  body        String
+  userId      String
+  mediaItemId String
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mediaItem   MediaItem    @relation(fields: [mediaItemId], references: [id], onDelete: Cascade)
+  likes       ReviewLike[]
+
+  @@unique([userId, mediaItemId])
+}
+
+model ReviewLike {
+  id        String   @id @default(cuid())
+  userId    String
+  reviewId  String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  review    Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, reviewId])
+  @@index([reviewId])
+}
+
+model Bookmark {
+  id          String         @id @default(cuid())
+  status      ProgressStatus @default(WANT_TO_START)
+  userId      String
+  mediaItemId String
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mediaItem   MediaItem      @relation(fields: [mediaItemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, mediaItemId])
+}
+
+model NewsPost {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  summary     String?
+  body        String?
+  sourceName  String?
+  sourceUrl   String?
+  imageUrl    String?
+  status      String   @default("published")
+  publishedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status, publishedAt])
+}
+
+model Collection {
+  id          String           @id @default(cuid())
+  title       String
+  slug        String           @unique
+  description String?
+  status      String           @default("draft")
+  sortOrder   Int              @default(0)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  items       CollectionItem[]
+}
+
+model CollectionItem {
+  id           String     @id @default(cuid())
+  collectionId String
+  mediaItemId  String
+  note         String?
+  sortOrder    Int        @default(0)
+  createdAt    DateTime   @default(now())
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  mediaItem    MediaItem  @relation(fields: [mediaItemId], references: [id], onDelete: Cascade)
+
+  @@unique([collectionId, mediaItemId])
+}
+
+model FeaturedSection {
+  id         String   @id @default(cuid())
+  key        String   @unique
+  title      String
+  sourceType String
+  sourceKey  String?
+  status     String   @default("draft")
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model ForumCategory {
+  id            String        @id @default(cuid())
+  name          String        @unique
+  description   String?
+  avatarUrl     String?
+  status        String        @default("approved")
+  suggestedById String?
+  suggestedBy   User?         @relation("GroupSuggestions", fields: [suggestedById], references: [id], onDelete: SetNull)
+  followers     GroupFollow[]
+  posts         ForumPost[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model GroupFollow {
+  id         String        @id @default(cuid())
+  userId     String
+  categoryId String
+  createdAt  DateTime      @default(now())
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category   ForumCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, categoryId])
+  @@index([categoryId])
+}
+
+model ForumPost {
+  id               String        @id @default(cuid())
+  title            String
+  body             String
+  authorId         String
+  categoryId       String
+  moderationStatus String        @default("active")
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  author           User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  category         ForumCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  replies          ForumReply[]
+
+  @@index([categoryId, moderationStatus, updatedAt])
+  @@index([authorId, createdAt])
+}
+
+model ForumReply {
+  id               String    @id @default(cuid())
+  body             String
+  authorId         String
+  postId           String
+  moderationStatus String    @default("active")
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  author           User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  post             ForumPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId, moderationStatus, createdAt])
+  @@index([authorId, createdAt])
+}
+
+enum ReportTargetType {
+  FORUM_POST
+  FORUM_REPLY
+  REVIEW
+  MEDIA_ITEM
+}
+
+enum ReportStatus {
+  OPEN
+  REVIEWED
+  DISMISSED
+}
+
+model Report {
+  id         String           @id @default(cuid())
+  reporterId String
+  targetType ReportTargetType
+  targetId   String
+  reason     String
+  status     ReportStatus     @default(OPEN)
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+  reporter   User             @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+
+  @@unique([reporterId, targetType, targetId])
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+}
+
+model Person {
+  id        String        @id @default(cuid())
+  name      String        @unique
+  bio       String?
+  photoUrl  String?
+  country   String?
+  birthYear Int?
+  deathYear Int?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  credits   MediaCredit[]
+}
+
+model MediaCredit {
+  id           String    @id @default(cuid())
+  mediaItemId  String
+  personId     String
+  role         String
+  character    String?
+  billingOrder Int       @default(0)
+  createdAt    DateTime  @default(now())
+  mediaItem    MediaItem @relation(fields: [mediaItemId], references: [id], onDelete: Cascade)
+  person       Person    @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@unique([mediaItemId, personId, role])
+  @@index([personId, billingOrder])
+}
+
+model MusicTrack {
+  id          String    @id @default(cuid())
+  mediaItemId String
+  position    Int
+  title       String
+  durationMs  Int?
+  createdAt   DateTime  @default(now())
+  mediaItem   MediaItem @relation(fields: [mediaItemId], references: [id], onDelete: Cascade)
+
+  @@unique([mediaItemId, position])
+}
+
+model BookChapter {
+  id          String    @id @default(cuid())
+  mediaItemId String
+  position    Int
+  title       String
+  createdAt   DateTime  @default(now())
+  mediaItem   MediaItem @relation(fields: [mediaItemId], references: [id], onDelete: Cascade)
+
+  @@unique([mediaItemId, position])
+}
+
+model TvSeason {
+  id           String      @id @default(cuid())
+  mediaItemId  String
+  seasonNumber Int
+  title        String?
+  airYear      Int?
+  episodeCount Int?
+  createdAt    DateTime    @default(now())
+  mediaItem    MediaItem   @relation(fields: [mediaItemId], references: [id], onDelete: Cascade)
+  episodes     TvEpisode[]
+
+  @@unique([mediaItemId, seasonNumber])
+}
+
+model TvEpisode {
+  id            String   @id @default(cuid())
+  seasonId      String
+  episodeNumber Int
+  title         String?
+  synopsis      String?
+  airDate       String?
+  createdAt     DateTime @default(now())
+  season        TvSeason @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+
+  @@unique([seasonId, episodeNumber])
+}
+
+model MediaPhoto {
+  id          String    @id @default(cuid())
+  mediaItemId String
+  url         String
+  caption     String?
+  photoType   String    @default("poster")
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now())
+  mediaItem   MediaItem @relation(fields: [mediaItemId], references: [id], onDelete: Cascade)
+
+  @@index([mediaItemId, photoType, sortOrder])
+}
+
+model List {
+  id          String     @id @default(cuid())
+  userId      String
+  name        String
+  description String?
+  isPublic    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items       ListItem[]
+
+  @@unique([userId, name])
+}
+
+model ListItem {
+  id          String    @id @default(cuid())
+  listId      String
+  mediaItemId String
+  note        String?
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now())
+  list        List      @relation(fields: [listId], references: [id], onDelete: Cascade)
+  mediaItem   MediaItem @relation(fields: [mediaItemId], references: [id], onDelete: Cascade)
+
+  @@unique([listId, mediaItemId])
+  @@index([mediaItemId, createdAt])
+}
+
+enum NotificationType {
+  REVIEW_LIKED
+  THREAD_REPLIED
+  NEW_ARTICLE
+}
+
+model Notification {
+  id              String           @id @default(cuid())
+  userId          String
+  type            NotificationType
+  message         String
+  linkMediaItemId String?
+  linkForumPostId String?
+  linkNewsPostId  String?
+  linkReviewId    String?
+  actorUserId     String?
+  readAt          DateTime?
+  dedupeKey       String?          @unique
+  createdAt       DateTime         @default(now())
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@index([userId, createdAt])
+}
+
+model OutboxEvent {
+  id          String    @id @default(cuid())
+  type        String
+  dedupeKey   String    @unique
+  payload     Json
+  status      String    @default("pending")
+  attempts    Int       @default(0)
+  availableAt DateTime  @default(now())
+  lockedAt    DateTime?
+  processedAt DateTime?
+  lastError   String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status, availableAt, createdAt])
+  @@index([processedAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  targetType String
+  targetId   String?
+  requestId  String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@index([targetType, targetId, createdAt])
+  @@index([action, createdAt])
+}
+
+model ImportRun {
+  id          String    @id @default(cuid())
+  command     String
+  sourceFile  String?
+  status      String    @default("running")
+  summary     Json?
+  error       String?
+  startedAt   DateTime  @default(now())
+  completedAt DateTime?
+
+  @@index([status, startedAt])
+  @@index([command, startedAt])
+}
